@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Cute - Trợ lý Dễ Thương</title>
+    <style>
+        :root {
+            --bg-main: #fff5f8;
+            --bg-sidebar: #ffe6ef;
+            --bg-card: #ffffff;
+            --pink-primary: #ff6b9d;
+            --pink-hover: #ff4785;
+            --pink-light: #ffd1e1;
+            --pink-soft: #fff0f5;
+            --text-dark: #4a2535;
+            --text-muted: #9e6b80;
+            --border-pink: #ffc2d6;
+            --shadow-cute: 0 8px 25px rgba(255, 107, 157, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+        }
+
+        /* Drag & Drop Overlay */
+        #dragOverlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 240, 245, 0.9);
+            backdrop-filter: blur(6px);
+            border: 4px dashed var(--pink-primary);
+            border-radius: 24px;
+            margin: 14px;
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            pointer-events: none;
+        }
+
+        #dragOverlay.active {
+            display: flex;
+        }
+
+        .drag-icon {
+            font-size: 64px;
+            margin-bottom: 12px;
+            animation: bounce 1.2s infinite;
+        }
+
+        .drag-text {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--pink-primary);
+        }
+
+        .drag-sub {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        /* Login Screen */
+        #loginScreen {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #ffe3ec 0%, #fff5f8 50%, #fce1ff 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            border: 2px solid var(--border-pink);
+            border-radius: 32px;
+            padding: 40px 32px;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            box-shadow: var(--shadow-cute);
+        }
+
+        .login-mascot {
+            font-size: 56px;
+            margin-bottom: 12px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .login-card h2 {
+            color: var(--pink-primary);
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .login-card p {
+            color: var(--text-muted);
+            font-size: 15px;
+            margin-bottom: 24px;
+        }
+
+        .input-nickname {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid var(--border-pink);
+            border-radius: 18px;
+            font-size: 15px;
+            outline: none;
+            margin-bottom: 14px;
+            text-align: center;
+            color: var(--text-dark);
+            background: var(--pink-soft);
+        }
+
+        .input-nickname:focus {
+            border-color: var(--pink-primary);
+            background: #fff;
+        }
+
+        .btn-main {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #ff7eb3, #ff528c);
+            color: white;
+            border: none;
+            border-radius: 18px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 15px rgba(255, 82, 140, 0.3);
+            transition: 0.2s;
+        }
+
+        .btn-main:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 82, 140, 0.4);
+        }
+
+        .divider {
+            margin: 20px 0 14px;
+            font-size: 13px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .divider::before, .divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--border-pink);
+        }
+
+        .social-btns {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-social {
+            width: 100%;
+            padding: 12px;
+            background: white;
+            border: 2px solid var(--border-pink);
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-social:hover {
+            background: var(--pink-soft);
+            border-color: var(--pink-primary);
+        }
+
+        /* App Layout */
+        #appContainer {
+            display: none;
+            width: 100%;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-sidebar);
+            border-right: 2px solid var(--border-pink);
+            display: flex;
+            flex-direction: column;
+            padding: 16px;
+            transition: transform 0.3s ease, width 0.3s ease;
+            z-index: 50;
+        }
+
+        .sidebar.collapsed {
+            width: 0;
+            padding: 0;
+            overflow: hidden;
+            border: none;
+        }
+
+        .btn-new-chat {
+            background: white;
+            border: 2px solid var(--pink-primary);
+            color: var(--pink-primary);
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            transition: 0.2s;
+            box-shadow: 0 4px 10px rgba(255, 107, 157, 0.1);
+        }
+
+        .btn-new-chat:hover {
+            background: var(--pink-primary);
+            color: white;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            padding: 0 4px;
+        }
+
+        .btn-clear-all {
+            background: none;
+            border: none;
+            color: var(--pink-hover);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-clear-all:hover {
+            text-decoration: underline;
+        }
+
+        .history-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .history-item {
+            background: rgba(255, 255, 255, 0.7);
+            padding: 10px 12px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid transparent;
+            transition: 0.2s;
+        }
+
+        .history-item:hover, .history-item.active {
+            background: white;
+            border-color: var(--pink-primary);
+            color: var(--pink-primary);
+        }
+
+        .history-title {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 190px;
+        }
+
+        .btn-del-chat {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 13px;
+            padding: 2px 6px;
+            border-radius: 8px;
+        }
+
+        .btn-del-chat:hover {
+            background: var(--pink-light);
+            color: var(--pink-hover);
+        }
+
+        .sidebar-footer {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-pink);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--pink-primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .user-name {
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .btn-switch-acc {
+            background: white;
+            border: 1px solid var(--border-pink);
+            padding: 6px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--pink-primary);
+            cursor: pointer;
+        }
+
+        .btn-switch-acc:hover {
+            background: var(--pink-light);
+        }
+
+        /* Main Chat Area */
+        .main-chat {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            position: relative;
+        }
+
+        .chat-header {
+            height: 64px;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-pink);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .btn-toggle-sidebar {
+            background: var(--pink-soft);
+            border: 1px solid var(--border-pink);
+            color: var(--pink-primary);
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bot-badge {
+            background: var(--pink-soft);
+            border: 1px solid var(--border-pink);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--pink-primary);
+        }
+
+        /* Chat Messages & Welcome Screen */
+        .chat-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .welcome-screen {
+            max-width: 720px;
+            margin: auto;
+            text-align: center;
+        }
+
+        .welcome-icon {
+            font-size: 52px;
+            margin-bottom: 10px;
+        }
+
+        .welcome-screen h1 {
+            font-size: 28px;
+            color: var(--pink-primary);
+            margin-bottom: 8px;
+        }
+
+        .welcome-screen p {
+            color: var(--text-muted);
+            font-size: 15px;
+            margin-bottom: 28px;
+        }
+
+        .suggestion-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            text-align: left;
+        }
+
+        .suggestion-card {
+            background: white;
+            border: 2px solid var(--border-pink);
+            border-radius: 20px;
+            padding: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 12px rgba(255, 107, 157, 0.06);
+        }
+
+        .suggestion-card:hover {
+            border-color: var(--pink-primary);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-cute);
+        }
+
+        .suggestion-card h4 {
+            color: var(--pink-primary);
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+
+        .suggestion-card span {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.4;
+            display: block;
+        }
+
+        /* Message Bubbles */
+        .msg-row {
+            display: flex;
+            gap: 12px;
+            max-width: 820px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .msg-row.user {
+            flex-direction: row-reverse;
+        }
+
+        .msg-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--pink-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .msg-row.user .msg-avatar {
+            background: var(--pink-primary);
+            color: white;
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .msg-bubble {
+            background: white;
+            border: 1px solid var(--border-pink);
+            padding: 14px 18px;
+            border-radius: 22px;
+            border-top-left-radius: 6px;
+            max-width: 80%;
+            font-size: 15px;
+            line-height: 1.6;
+            box-shadow: 0 4px 12px rgba(255, 107, 157, 0.06);
+            overflow-wrap: break-word;
+        }
+
+        .msg-row.user .msg-bubble {
+            background: linear-gradient(135deg, #ff7eb3, #ff5e98);
+            color: white;
+            border: none;
+            border-top-left-radius: 22px;
+            border-top-right-radius: 6px;
+        }
+
+        .msg-bubble img, .msg-bubble video {
+            max-width: 260px;
+            border-radius: 14px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        /* Clickable File Download Card from Bot */
+        .file-download-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: linear-gradient(135deg, #fff0f5, #ffe3ec);
+            border: 2px solid var(--pink-primary);
+            border-radius: 18px;
+            padding: 12px 16px;
+            margin: 12px 0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(255, 107, 157, 0.14);
+            text-decoration: none;
+            color: var(--text-dark);
+        }
+
+        .file-download-card:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, #ffe3ec, #ffd1e1);
+            box-shadow: 0 6px 18px rgba(255, 107, 157, 0.25);
+        }
+
+        .file-card-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .file-card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: var(--pink-primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .file-card-info {
+            min-width: 0;
+        }
+
+        .file-card-name {
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--text-dark);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-card-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .file-card-btn {
+            background: var(--pink-primary);
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        /* Code Blocks & Download Button */
+        .code-wrapper {
+            background: #2b2129;
+            color: #ffe6f0;
+            border-radius: 14px;
+            margin: 10px 0;
+            overflow: hidden;
+            font-family: Consolas, Monaco, monospace;
+        }
+
+        .code-header {
+            background: #3d2c3a;
+            padding: 8px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            gap: 8px;
+        }
+
+        .code-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .btn-code-action {
+            background: var(--pink-primary);
+            color: white;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-code-action:hover {
+            background: var(--pink-hover);
+        }
+
+        .btn-code-action.preview-btn {
+            background: #845ef7;
+        }
+
+        .code-wrapper pre {
+            padding: 14px;
+            overflow-x: auto;
+            font-size: 13px;
+            font-family: Consolas, Monaco, monospace;
+            white-space: pre-wrap;
+            max-height: 320px;
+        }
+
+        /* Input Area */
+        .input-container {
+            padding: 12px 24px 20px;
+            max-width: 860px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .preview-bar {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            border: 1px solid var(--border-pink);
+            padding: 8px 12px;
+            border-radius: 16px;
+            margin-bottom: 10px;
+            width: fit-content;
+            max-width: 100%;
+        }
+
+        .preview-bar img, .preview-bar video {
+            height: 48px;
+            border-radius: 8px;
+        }
+
+        .btn-remove-preview {
+            background: var(--pink-light);
+            color: var(--pink-hover);
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .input-box {
+            background: white;
+            border: 2px solid var(--border-pink);
+            border-radius: 26px;
+            padding: 10px 14px;
+            box-shadow: var(--shadow-cute);
+            position: relative;
+        }
+
+        .input-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+        }
+
+        textarea {
+            flex: 1;
+            border: none;
+            outline: none;
+            resize: none;
+            font-size: 15px;
+            max-height: 120px;
+            padding: 6px 4px;
+            color: var(--text-dark);
+            background: transparent;
+        }
+
+        .toolbar-btns {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1px solid var(--border-pink);
+            background: var(--pink-soft);
+            font-size: 17px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: var(--pink-light);
+            transform: scale(1.05);
+        }
+
+        .icon-btn.recording {
+            background: #ff4757;
+            color: white;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .btn-send {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #ff7eb3, #ff4785);
+            color: white;
+            font-size: 17px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(255, 71, 133, 0.3);
+        }
+
+        /* Attachment Popover Menu */
+        .attach-menu {
+            display: none;
+            position: absolute;
+            bottom: 66px;
+            left: 14px;
+            background: white;
+            border: 2px solid var(--border-pink);
+            border-radius: 20px;
+            padding: 8px;
+            box-shadow: var(--shadow-cute);
+            flex-direction: column;
+            gap: 4px;
+            z-index: 30;
+        }
+
+        .attach-menu.show {
+            display: flex;
+        }
+
+        .attach-option {
+            background: none;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 12px;
+            text-align: left;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .attach-option:hover {
+            background: var(--pink-soft);
+            color: var(--pink-primary);
+        }
+
+        /* Camera Modal */
+        #cameraModal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(74, 37, 53, 0.7);
+            backdrop-filter: blur(6px);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .camera-box {
+            background: white;
+            border: 2px solid var(--border-pink);
+            border-radius: 28px;
+            padding: 24px;
+            max-width: 460px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .camera-box h3 {
+            color: var(--pink-primary);
+            margin-bottom: 14px;
+        }
+
+        #cameraFeed {
+            width: 100%;
+            border-radius: 18px;
+            background: #222;
+            margin-bottom: 16px;
+            max-height: 320px;
+            object-fit: cover;
+        }
+
+        .camera-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-cam {
+            padding: 10px 16px;
+            border-radius: 14px;
+            border: 1px solid var(--border-pink);
+            background: var(--pink-soft);
+            font-weight: 700;
+            color: var(--text-dark);
+            cursor: pointer;
+        }
+
+        .btn-cam.primary {
+            background: var(--pink-primary);
+            color: white;
+            border: none;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                height: 100vh;
+                left: 0;
+                top: 0;
+            }
+            .sidebar.collapsed {
+                transform: translateX(-100%);
+                width: 280px;
+            }
+            .suggestion-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Drag & Drop Overlay -->
+    <div id="dragOverlay">
+        <div class="drag-icon">🐰📂✨</div>
+        <div class="drag-text">Thả file vào đây cho Thỏ Hồng nè!</div>
+        <div class="drag-sub">Hỗ trợ ảnh, video, code, văn bản, PDF...</div>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="loginScreen">
+        <div class="login-card">
+            <div class="login-mascot">🐰🌸</div>
+            <h2>AI Cute Chat</h2>
+            <p>Đăng nhập để trò chuyện cùng bé trợ lý siêu dễ thương nè~</p>
+            <input type="text" id="nicknameInput" class="input-nickname" placeholder="Nhập biệt danh của bạn nhỏ..." value="Bạn nhỏ">
+            <button class="btn-main" onclick="loginUser()">Vào Trò Chuyện Ngay 💖</button>
+            <div class="divider">Hoặc vào nhanh siêu tốc với</div>
+            <div class="social-btns">
+                <button class="btn-social" onclick="loginUser('Google Cutie')">🍓 Tiếp tục với Google</button>
+                <button class="btn-social" onclick="loginUser('Facebook Cutie')">🧁 Tiếp tục với Facebook</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Camera Modal -->
+    <div id="cameraModal">
+        <div class="camera-box">
+            <h3>📸 Chụp ảnh gửi cho Thỏ Hồng</h3>
+            <video id="cameraFeed" autoplay playsinline></video>
+            <canvas id="cameraCanvas" style="display:none;"></canvas>
+            <div class="camera-controls">
+                <button class="btn-cam" onclick="switchCamera()">🔄 Đổi Cam</button>
+                <button class="btn-cam primary" onclick="capturePhoto()">📸 Chụp Ngay</button>
+                <button class="btn-cam" onclick="closeCamera()">Hủy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="appContainer">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <button class="btn-new-chat" onclick="createNewChat()">✨ Cuộc trò chuyện mới</button>
+            <div class="history-header">
+                <span>🌸 GẦN ĐÂY</span>
+                <button class="btn-clear-all" onclick="clearAllChats()">Xóa hết</button>
+            </div>
+            <div class="history-list" id="historyList"></div>
+            <div class="sidebar-footer">
+                <div class="user-badge">
+                    <div class="user-avatar" id="userAvatar">B</div>
+                    <span class="user-name" id="displayUserName">Bạn nhỏ</span>
+                </div>
+                <button class="btn-switch-acc" onclick="logoutUser()">Đổi TK</button>
+            </div>
+        </aside>
+
+        <!-- Chat Area -->
+        <main class="main-chat">
+            <header class="chat-header">
+                <div class="header-left">
+                    <button class="btn-toggle-sidebar" onclick="toggleSidebar()">☰</button>
+                    <div class="bot-badge" id="modelBadge">🐰 AI Thỏ Hồng • Auto Model</div>
+                </div>
+            </header>
+
+            <div class="chat-body" id="chatBody">
+                <div class="welcome-screen" id="welcomeScreen">
+                    <div class="welcome-icon">🐰💖✨</div>
+                    <h1>Hế lô! Hôm nay mình giúp gì cho cậu nè?</h1>
+                    <p>Hỏi bất cứ điều gì, <b>kéo thả file từ máy tính vào đây</b>, dán ảnh (Ctrl + V) hoặc nhờ mình tạo file tải về nhé!</p>
+                    <div class="suggestion-grid">
+                        <div class="suggestion-card" onclick="sendSuggestion('Tạo cho mình file index.html làm trang web giới thiệu bản thân thật dễ thương nhé!')">
+                            <h4>📥 Tạo file Web tải về</h4>
+                            <span>Nhờ bot viết code HTML và đóng gói thành thẻ file nhấn tải ngay</span>
+                        </div>
+                        <div class="suggestion-card" onclick="sendSuggestion('Tạo cho mình file may_tinh.py viết code Python làm máy tính bỏ túi mini dễ hiểu nhé!')">
+                            <h4>🍓 Xuất file Python (.py)</h4>
+                            <span>Tạo code Python hoàn chỉnh kèm thẻ tải file trực tiếp</span>
+                        </div>
+                        <div class="suggestion-card" onclick="sendSuggestion('Tạo cho mình file on_tap_dao_ham.txt tóm tắt các công thức đạo hàm cơ bản lớp 12 nhé!')">
+                            <h4>📚 Tạo file ôn tập (.txt)</h4>
+                            <span>Tổng hợp kiến thức và lưu thành tệp văn bản</span>
+                        </div>
+                        <div class="suggestion-card" onclick="sendSuggestion('Làm cho mình 4 câu thơ thả thính siêu ngọt ngào và đáng yêu đi nào!')">
+                            <h4>💌 Thơ thả thính cute</h4>
+                            <span>4 câu thơ ngọt ngào siêu dính</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Box -->
+            <div class="input-container">
+                <div class="preview-bar" id="previewBar">
+                    <div id="previewContent"></div>
+                    <button class="btn-remove-preview" onclick="clearAttachment()">✕</button>
+                </div>
+
+                <div class="input-box">
+                    <div class="attach-menu" id="attachMenu">
+                        <button class="attach-option" onclick="openCamera()">📸 Chụp ảnh</button>
+                        <button class="attach-option" onclick="triggerFile('image/*')">🖼 Gửi ảnh xinh</button>
+                        <button class="attach-option" onclick="triggerFile('video/*')">🎬 Gửi video</button>
+                        <button class="attach-option" onclick="triggerFile('.txt,.pdf,.doc,.docx,.py,.html,.js,.css,.json,.csv,.md')">📄 Gửi tài liệu</button>
+                    </div>
+
+                    <input type="file" id="fileInput" style="display:none;" onchange="handleFileSelect(event)">
+
+                    <div class="input-row">
+                        <div class="toolbar-btns">
+                            <button class="icon-btn" onclick="toggleAttachMenu()" title="Đính kèm">🌸</button>
+                            <button class="icon-btn" id="micBtn" onclick="toggleVoice()" title="Nói chuyện">🎙</button>
+                        </div>
+                        <textarea id="msgInput" rows="1" placeholder="Nhắn tin, kéo thả file hoặc bảo 'tạo file tên_file.html'..." onkeydown="handleKeyDown(event)" oninput="autoResize(this)"></textarea>
+                        <button class="btn-send" onclick="sendMessage()" title="Gửi">💌</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const GEMINI_API_KEY = "AQ.Ab8RN6IbURatPq2jw25wA52pWRPym9sdko4_xLsFZizgJ1xdbg"; 
+
+        let cachedAvailableModels = null;
+        let chats = JSON.parse(localStorage.getItem('cute_ai_chats') || '[]');
+        let currentChatId = null;
+        let currentAttachment = null;
+        let cameraStream = null;
+        let useFrontCamera = true;
+        let recognition = null;
+        let isRecording = false;
+        let dragCounter = 0;
+
+        window.onload = () => {
+            const savedUser = localStorage.getItem('cute_ai_user');
+            if (savedUser) {
+                enterApp(savedUser);
+            }
+            setupPasteListener();
+            setupDragAndDrop();
+            setupSpeechRecognition();
+        };
+
+        function loginUser(presetName) {
+            const name = presetName || document.getElementById('nicknameInput').value.trim() || 'Bạn nhỏ';
+            localStorage.setItem('cute_ai_user', name);
+            enterApp(name);
+        }
+
+        function enterApp(name) {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'flex';
+            document.getElementById('displayUserName').innerText = name;
+            document.getElementById('userAvatar').innerText = name.charAt(0).toUpperCase();
+            renderHistory();
+            if (chats.length > 0) {
+                loadChat(chats[0].id);
+            }
+        }
+
+        function logoutUser() {
+            localStorage.removeItem('cute_ai_user');
+            document.getElementById('appContainer').style.display = 'none';
+            document.getElementById('loginScreen').style.display = 'flex';
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('collapsed');
+        }
+
+        function autoResize(el) {
+            el.style.height = 'auto';
+            el.style.height = el.scrollHeight + 'px';
+        }
+
+        function handleKeyDown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function setupDragAndDrop() {
+            const overlay = document.getElementById('dragOverlay');
+
+            window.addEventListener('dragenter', (e) => {
+                e.preventDefault();
+                if (e.dataTransfer && e.dataTransfer.types.includes('Files')) {
+                    dragCounter++;
+                    overlay.classList.add('active');
+                }
+            });
+
+            window.addEventListener('dragover', (e) => {
+                e.preventDefault();
+            });
+
+            window.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                dragCounter--;
+                if (dragCounter <= 0) {
+                    dragCounter = 0;
+                    overlay.classList.remove('active');
+                }
+            });
+
+            window.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dragCounter = 0;
+                overlay.classList.remove('active');
+                if (e.dataTransfer && e.dataTransfer.files.length > 0) {
+                    processFile(e.dataTransfer.files[0]);
+                }
+            });
+        }
+
+        function saveChats() {
+            localStorage.setItem('cute_ai_chats', JSON.stringify(chats));
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            list.innerHTML = '';
+            chats.forEach(chat => {
+                const div = document.createElement('div');
+                div.className = 'history-item' + (chat.id === currentChatId ? ' active' : '');
+                div.onclick = () => loadChat(chat.id);
+                div.innerHTML = `
+                    <span class="history-title">🌸 ${escapeHtml(chat.title)}</span>
+                    <button class="btn-del-chat" onclick="deleteChat(event, '${chat.id}')">✕</button>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function createNewChat() {
+            currentChatId = null;
+            document.getElementById('chatBody').innerHTML = '';
+            document.getElementById('chatBody').appendChild(createWelcomeNode());
+            renderHistory();
+        }
+
+        function createWelcomeNode() {
+            const div = document.createElement('div');
+            div.className = 'welcome-screen';
+            div.id = 'welcomeScreen';
+            div.innerHTML = `
+                <div class="welcome-icon">🐰💖✨</div>
+                <h1>Hế lô! Hôm nay mình giúp gì cho cậu nè?</h1>
+                <p>Hỏi bất cứ điều gì, <b>kéo thả file từ máy tính vào đây</b>, dán ảnh (Ctrl + V) hoặc nhờ mình tạo file tải về nhé!</p>
+                <div class="suggestion-grid">
+                    <div class="suggestion-card" onclick="sendSuggestion('Tạo cho mình file index.html làm trang web giới thiệu bản thân thật dễ thương nhé!')">
+                        <h4>📥 Tạo file Web tải về</h4>
+                        <span>Nhờ bot viết code HTML và đóng gói thành thẻ file nhấn tải ngay</span>
+                    </div>
+                    <div class="suggestion-card" onclick="sendSuggestion('Tạo cho mình file may_tinh.py viết code Python làm máy tính bỏ túi mini dễ hiểu nhé!')">
+                        <h4>🍓 Xuất file Python (.py)</h4>
+                        <span>Tạo code Python hoàn chỉnh kèm thẻ tải file trực tiếp</span>
+                    </div>
+                    <div class="suggestion-card" onclick="sendSuggestion('Tạo cho mình file on_tap_dao_ham.txt tóm tắt các công thức đạo hàm cơ bản lớp 12 nhé!')">
+                        <h4>📚 Tạo file ôn tập (.txt)</h4>
+                        <span>Tổng hợp kiến thức và lưu thành tệp văn bản</span>
+                    </div>
+                    <div class="suggestion-card" onclick="sendSuggestion('Làm cho mình 4 câu thơ thả thính siêu ngọt ngào và đáng yêu đi nào!')">
+                        <h4>💌 Thơ thả thính cute</h4>
+                        <span>4 câu thơ ngọt ngào siêu dính</span>
+                    </div>
+                </div>
+            `;
+            return div;
+        }
+
+        function loadChat(id) {
+            const chat = chats.find(c => c.id === id);
+            if (!chat) return;
+            currentChatId = id;
+            const body = document.getElementById('chatBody');
+            body.innerHTML = '';
+            chat.messages.forEach(m => appendMessageUI(m.role, m.text, m.attachment));
+            renderHistory();
+        }
+
+        function deleteChat(e, id) {
+            e.stopPropagation();
+            chats = chats.filter(c => c.id !== id);
+            if (currentChatId === id) createNewChat();
+            saveChats();
+        }
+
+        function clearAllChats() {
+            if (confirm('Bạn nhỏ muốn xóa hết lịch sử trò chuyện thật hả? 🥺')) {
+                chats = [];
+                saveChats();
+                createNewChat();
+            }
+        }
+
+        function toggleAttachMenu() {
+            document.getElementById('attachMenu').classList.toggle('show');
+        }
+
+        function triggerFile(accept) {
+            document.getElementById('attachMenu').classList.remove('show');
+            const input = document.getElementById('fileInput');
+            input.accept = accept;
+            input.click();
+        }
+
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            processFile(file);
+            e.target.value = '';
+        }
+
+        function detectMimeType(file) {
+            if (file.type && file.type !== '') return file.type;
+            const ext = file.name.split('.').pop().toLowerCase();
+            const textExts = ['txt', 'html', 'htm', 'css', 'js', 'py', 'json', 'csv', 'md', 'xml', 'java', 'cpp', 'c', 'ts', 'sql'];
+            if (textExts.includes(ext)) return 'text/plain';
+            if (ext === 'pdf') return 'application/pdf';
+            return 'text/plain';
+        }
+
+        function processFile(file) {
+            const mimeType = detectMimeType(file);
+            const reader = new FileReader();
+            reader.onload = () => {
+                const base64 = reader.result.split(',')[1];
+                currentAttachment = {
+                    name: file.name,
+                    mimeType: mimeType,
+                    dataUrl: reader.result,
+                    base64: base64
+                };
+                showPreview();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function setupPasteListener() {
+            window.addEventListener('paste', (e) => {
+                const items = e.clipboardData?.items;
+                if (!items) return;
+                for (let item of items) {
+                    if (item.type.indexOf('image') !== -1) {
+                        const file = item.getAsFile();
+                        processFile(file);
+                    }
+                }
+            });
+        }
+
+        function showPreview() {
+            if (!currentAttachment) return;
+            const bar = document.getElementById('previewBar');
+            const content = document.getElementById('previewContent');
+            bar.style.display = 'flex';
+            if (currentAttachment.mimeType.startsWith('image/')) {
+                content.innerHTML = `<img src="${currentAttachment.dataUrl}">`;
+            } else if (currentAttachment.mimeType.startsWith('video/')) {
+                content.innerHTML = `<video src="${currentAttachment.dataUrl}"></video>`;
+            } else {
+                content.innerHTML = `<span style="font-weight:600;color:var(--pink-primary);">📄 ${escapeHtml(currentAttachment.name)}</span>`;
+            }
+        }
+
+        function clearAttachment() {
+            currentAttachment = null;
+            document.getElementById('previewBar').style.display = 'none';
+            document.getElementById('previewContent').innerHTML = '';
+        }
+
+        async function openCamera() {
+            document.getElementById('attachMenu').classList.remove('show');
+            document.getElementById('cameraModal').style.display = 'flex';
+            await startCamera();
+        }
+
+        async function startCamera() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(t => t.stop());
+            }
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: useFrontCamera ? 'user' : 'environment' }
+                });
+                document.getElementById('cameraFeed').srcObject = cameraStream;
+            } catch (err) {
+                alert('Không mở được camera rồi bạn nhỏ ơi! Kiểm tra quyền truy cập nhé 🥺');
+                closeCamera();
+            }
+        }
+
+        async function switchCamera() {
+            useFrontCamera = !useFrontCamera;
+            await startCamera();
+        }
+
+        function capturePhoto() {
+            const video = document.getElementById('cameraFeed');
+            const canvas = document.getElementById('cameraCanvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+            currentAttachment = {
+                name: 'anh_chup_cute.jpg',
+                mimeType: 'image/jpeg',
+                dataUrl: dataUrl,
+                base64: dataUrl.split(',')[1]
+            };
+            showPreview();
+            closeCamera();
+        }
+
+        function closeCamera() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(t => t.stop());
+                cameraStream = null;
+            }
+            document.getElementById('cameraModal').style.display = 'none';
+        }
+
+        function setupSpeechRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) return;
+            recognition = new SpeechRecognition();
+            recognition.lang = 'vi-VN';
+            recognition.onresult = (e) => {
+                const text = e.results[0][0].transcript;
+                const input = document.getElementById('msgInput');
+                input.value += (input.value ? ' ' : '') + text;
+                autoResize(input);
+            };
+            recognition.onend = () => {
+                isRecording = false;
+                document.getElementById('micBtn').classList.remove('recording');
+            };
+        }
+
+        function toggleVoice() {
+            if (!recognition) {
+                alert('Trình duyệt của cậu chưa hỗ trợ nhận diện giọng nói nè 🌸');
+                return;
+            }
+            if (isRecording) {
+                recognition.stop();
+            } else {
+                isRecording = true;
+                document.getElementById('micBtn').classList.add('recording');
+                recognition.start();
+            }
+        }
+
+        function sendSuggestion(text) {
+            document.getElementById('msgInput').value = text;
+            sendMessage();
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('msgInput');
+            const text = input.value.trim();
+            if (!text && !currentAttachment) return;
+
+            const welcome = document.getElementById('welcomeScreen');
+            if (welcome) welcome.remove();
+
+            if (!currentChatId) {
+                currentChatId = Date.now().toString();
+                chats.unshift({
+                    id: currentChatId,
+                    title: text ? text.slice(0, 28) : (currentAttachment ? currentAttachment.name : 'Tệp gửi Thỏ'),
+                    messages: []
+                });
+            }
+
+            const chat = chats.find(c => c.id === currentChatId);
+            const attachmentCopy = currentAttachment ? { ...currentAttachment } : null;
+
+            chat.messages.push({ role: 'user', text, attachment: attachmentCopy });
+            appendMessageUI('user', text, attachmentCopy);
+            saveChats();
+
+            input.value = '';
+            input.style.height = 'auto';
+            clearAttachment();
+
+            const typingId = appendTypingUI();
+
+            try {
+                const reply = await callGeminiSmart(chat.messages, typingId);
+                document.getElementById(typingId)?.remove();
+                chat.messages.push({ role: 'bot', text: reply });
+                appendMessageUI('bot', reply);
+                saveChats();
+            } catch (err) {
+                document.getElementById(typingId)?.remove();
+                appendMessageUI('bot', 'Ui da! Có lỗi kết nối mất rồi: ' + err.message + ' 🥺');
+            }
+        }
+
+        async function discoverAvailableModels() {
+            if (cachedAvailableModels && cachedAvailableModels.length > 0) {
+                return cachedAvailableModels;
+            }
+            const defaultList = [
+                "gemini-2.5-flash",
+                "gemini-2.5-flash-lite",
+                "gemini-3-flash-preview",
+                "gemini-2.0-flash",
+                "gemini-2.0-flash-lite"
+            ];
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(GEMINI_API_KEY)}`, {
+                    headers: { 'x-goog-api-key': GEMINI_API_KEY }
+                });
+                if (!res.ok) return defaultList;
+                const data = await res.json();
+                if (!data.models) return defaultList;
+
+                const valid = data.models
+                    .filter(m => m.supportedGenerationMethods && m.supportedGenerationMethods.includes('generateContent'))
+                    .map(m => m.name.replace('models/', ''))
+                    .filter(name => name.includes('gemini') && !name.includes('embedding') && !name.includes('imagen') && !name.includes('veo') && !name.includes('tts') && !name.includes('audio'));
+
+                valid.sort((a, b) => {
+                    const score = (n) => {
+                        if (n === 'gemini-2.5-flash') return 1;
+                        if (n === 'gemini-2.5-flash-lite') return 2;
+                        if (n.includes('flash-lite')) return 3;
+                        if (n.includes('flash')) return 4;
+                        if (n.includes('pro')) return 5;
+                        return 10;
+                    };
+                    return score(a) - score(b);
+                });
+
+                if (valid.length > 0) {
+                    cachedAvailableModels = valid;
+                    return valid;
+                }
+            } catch (e) {}
+            return defaultList;
+        }
+
+        async function callGeminiSmart(messages, typingId) {
+            const modelsToTry = await discoverAvailableModels();
+
+            const contents = messages.map(m => {
+                const parts = [];
+                if (m.text) parts.push({ text: m.text });
+                if (m.attachment) {
+                    if (m.attachment.name) {
+                        parts.push({ text: `[Tệp đính kèm: ${m.attachment.name}]` });
+                    }
+                    parts.push({
+                        inlineData: {
+                            mimeType: m.attachment.mimeType,
+                            data: m.attachment.base64
+                        }
+                    });
+                }
+                return {
+                    role: m.role === 'user' ? 'user' : 'model',
+                    parts: parts
+                };
+            });
+
+            const systemPrompt = `Bạn là AI Thỏ Hồng siêu dễ thương, thân thiện, xưng 'mình' và gọi người dùng là 'cậu' hoặc 'bạn nhỏ', trả lời bằng tiếng Việt tự nhiên, dùng emoji xinh xắn vừa phải.
+QUAN TRỌNG VỀ TẠO FILE TẢI VỀ:
+- Khi người dùng yêu cầu tạo file, xuất file, viết code, hoặc lưu nội dung thành tệp tải xuống, bạn HÃY đặt nội dung tệp đó trong khối code theo định dạng:
+\`\`\`ngon_ngu:ten_file.duoi_file
+noi dung file
+\`\`\`
+Ví dụ: \`\`\`html:index.html\`, \`\`\`python:tool.py\`, \`\`\`txt:ghichu.txt\`, \`\`\`csv:dulieu.csv\`, \`\`\`json:data.json\`.
+- Nếu người dùng không đặt tên file cụ thể, hãy tự đặt tên file tiếng Việt không dấu thật gọn gàng kèm đuôi file phù hợp (ví dụ: \`\`\`html:trang_web_cute.html).`;
+
+            let lastError = null;
+
+            for (let i = 0; i < modelsToTry.length; i++) {
+                const model = modelsToTry[i];
+                const typingEl = document.getElementById(typingId);
+                if (typingEl && i > 0) {
+                    typingEl.querySelector('.msg-bubble').innerText = `Thỏ Hồng đang thử chuyển sang ${model} để trả lời cậu nè... 🌸✨`;
+                }
+
+                try {
+                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'x-goog-api-key': GEMINI_API_KEY
+                        },
+                        body: JSON.stringify({
+                            systemInstruction: {
+                                parts: [{ text: systemPrompt }]
+                            },
+                            contents: contents
+                        })
+                    });
+
+                    const data = await res.json();
+
+                    if (res.ok) {
+                        document.getElementById('modelBadge').innerText = `🐰 AI Thỏ Hồng • ${model}`;
+                        return data.candidates?.[0]?.content?.parts?.[0]?.text || 'Mình chưa nghĩ ra câu trả lời nè 🌸';
+                    }
+
+                    const errMsg = data.error?.message || `HTTP ${res.status}`;
+                    lastError = new Error(errMsg);
+
+                    if (
+                        res.status === 404 ||
+                        res.status === 503 ||
+                        res.status === 429 ||
+                        errMsg.toLowerCase().includes('not found') ||
+                        errMsg.toLowerCase().includes('demand') ||
+                        errMsg.toLowerCase().includes('overload') ||
+                        errMsg.toLowerCase().includes('quota')
+                    ) {
+                        await new Promise(r => setTimeout(r, 600));
+                        continue;
+                    } else {
+                        throw lastError;
+                    }
+                } catch (err) {
+                    lastError = err;
+                }
+            }
+
+            throw lastError || new Error('Không thể kết nối tới máy chủ AI.');
+        }
+
+        function appendMessageUI(role, text, attachment) {
+            const body = document.getElementById('chatBody');
+            const row = document.createElement('div');
+            row.className = 'msg-row ' + (role === 'user' ? 'user' : 'bot');
+
+            const userName = localStorage.getItem('cute_ai_user') || 'B';
+            const avatar = role === 'user' ? userName.charAt(0).toUpperCase() : '🐰';
+
+            let mediaHtml = '';
+            if (attachment) {
+                if (attachment.mimeType.startsWith('image/')) {
+                    mediaHtml = `<img src="${attachment.dataUrl}">`;
+                } else if (attachment.mimeType.startsWith('video/')) {
+                    mediaHtml = `<video src="${attachment.dataUrl}" controls></video>`;
+                } else {
+                    mediaHtml = `<div style="margin-bottom:6px;font-weight:600;">📄 ${escapeHtml(attachment.name)}</div>`;
+                }
+            }
+
+            const formattedHtml = role === 'user' ? escapeHtml(text).replace(/\n/g, '<br>') : formatBotText(text);
+
+            row.innerHTML = `
+                <div class="msg-avatar">${avatar}</div>
+                <div class="msg-bubble">${mediaHtml}${formattedHtml}</div>
+            `;
+            body.appendChild(row);
+            body.scrollTop = body.scrollHeight;
+        }
+
+        function appendTypingUI() {
+            const id = 'typing_' + Date.now();
+            const body = document.getElementById('chatBody');
+            const row = document.createElement('div');
+            row.className = 'msg-row bot';
+            row.id = id;
+            row.innerHTML = `
+                <div class="msg-avatar">🐰</div>
+                <div class="msg-bubble">Thỏ Hồng đang gõ lạch cạch nè... 🌸✨</div>
+            `;
+            body.appendChild(row);
+            body.scrollTop = body.scrollHeight;
+            return id;
+        }
+
+        function getFileIcon(ext) {
+            const map = {
+                html: '🌐', htm: '🌐', css: '🎨', js: '⚡',
+                py: '🐍', json: '📦', csv: '📊', txt: '📝',
+                md: '📘', xml: '🔖', sql: '🗄️'
+            };
+            return map[ext] || '📄';
+        }
+
+        function formatByteSize(str) {
+            const bytes = new Blob([str]).size;
+            if (bytes < 1024) return bytes + ' B';
+            return (bytes / 1024).toFixed(1) + ' KB';
+        }
+
+        function formatBotText(text) {
+            // Hỗ trợ cả ```html:ten_file.html và ```html thông thường
+            const codeBlockRegex = /```([^\n`]*)\n([\s\S]*?)```/g;
+            let lastIndex = 0;
+            let result = '';
+            let match;
+            let idx = 0;
+
+            while ((match = codeBlockRegex.exec(text)) !== null) {
+                const beforeText = text.slice(lastIndex, match.index);
+                result += formatSimpleMarkdown(beforeText);
+
+                const headerInfo = (match[1] || '').trim();
+                const codeContent = match[2];
+
+                let lang = 'txt';
+                let customFilename = '';
+
+                if (headerInfo.includes(':')) {
+                    const splitParts = headerInfo.split(':');
+                    lang = splitParts[0].trim().toLowerCase() || 'txt';
+                    customFilename = splitParts[1].trim();
+                } else if (headerInfo.includes('.')) {
+                    customFilename = headerInfo;
+                    lang = headerInfo.split('.').pop().toLowerCase();
+                } else {
+                    lang = headerInfo.toLowerCase() || 'txt';
+                }
+
+                let ext = 'txt';
+                if (lang.includes('html')) ext = 'html';
+                else if (lang.includes('py')) ext = 'py';
+                else if (lang.includes('js') || lang.includes('javascript')) ext = 'js';
+                else if (lang.includes('css')) ext = 'css';
+                else if (lang.includes('json')) ext = 'json';
+                else if (lang.includes('csv')) ext = 'csv';
+                else if (lang.includes('md') || lang.includes('markdown')) ext = 'md';
+                else if (lang.includes('sql')) ext = 'sql';
+                else if (lang.includes('xml')) ext = 'xml';
+
+                const filename = customFilename || `tho_hong_file_${idx + 1}.${ext}`;
+                const fileExt = filename.split('.').pop().toLowerCase();
+                const fileIcon = getFileIcon(fileExt);
+                const fileSize = formatByteSize(codeContent);
+                const codeId = 'code_' + Date.now() + '_' + (idx++);
+
+                const previewButton = fileExt === 'html'
+                    ? `<button class="btn-code-action preview-btn" onclick="previewHtmlCode('${codeId}')">👀 Chạy thử</button>`
+                    : '';
+
+                result += `
+                    <div class="file-download-card" onclick="downloadCode('${codeId}', '${escapeHtml(filename)}')" title="Nhấn vào đây để tải tệp về máy">
+                        <div class="file-card-left">
+                            <div class="file-card-icon">${fileIcon}</div>
+                            <div class="file-card-info">
+                                <div class="file-card-name">${escapeHtml(filename)}</div>
+                                <div class="file-card-meta">${fileExt.toUpperCase()} • ${fileSize} • Nhấn để tải về</div>
+                            </div>
+                        </div>
+                        <span class="file-card-btn">📥 Tải về</span>
+                    </div>
+
+                    <div class="code-wrapper">
+                        <div class="code-header">
+                            <span>${fileIcon} ${escapeHtml(filename)}</span>
+                            <div class="code-actions">
+                                ${previewButton}
+                                <button class="btn-code-action" onclick="copyCode('${codeId}')">📋 Copy</button>
+                                <button class="btn-code-action" onclick="downloadCode('${codeId}', '${escapeHtml(filename)}')">📥 Tải file</button>
+                            </div>
+                        </div>
+                        <pre id="${codeId}">${escapeHtml(codeContent)}</pre>
+                    </div>
+                `;
+                lastIndex = codeBlockRegex.lastIndex;
+            }
+
+            result += formatSimpleMarkdown(text.slice(lastIndex));
+            return result;
+        }
+
+        function formatSimpleMarkdown(str) {
+            let safe = escapeHtml(str);
+            safe = safe.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            safe = safe.replace(/`([^`]+)`/g, '<code style="background:#ffe6ef;padding:2px 6px;border-radius:6px;color:#d6336c;">$1</code>');
+            safe = safe.replace(/\n/g, '<br>');
+            return safe;
+        }
+
+        function copyCode(id) {
+            const text = document.getElementById(id).innerText;
+            navigator.clipboard.writeText(text);
+            alert('Đã chép nội dung tệp thành công! 💖');
+        }
+
+        function downloadCode(id, filename) {
+            const text = document.getElementById(id).innerText;
+            const blob = new Blob([text], { type: 'application/octet-stream' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function previewHtmlCode(id) {
+            const htmlCode = document.getElementById(id).innerText;
+            const blob = new Blob([htmlCode], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            window.open(url, '_blank');
+        }
+
+        function escapeHtml(str) {
+            return (str || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+    </script>
+</body>
+</html>
